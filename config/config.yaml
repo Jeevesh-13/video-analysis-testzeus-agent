@@ -1,0 +1,92 @@
+# Video Analysis Agent Configuration
+
+# LLM Provider Configuration
+llm:
+  provider: "openai"  # Options: openai, anthropic, azure, ollama, gemini
+  model: "gpt-4o"
+  temperature: 0.1
+  max_tokens: 10000
+  
+  gemini:
+    api_key_env: "GEMINI_API_KEY"
+    model: "gemini-2.5-flash"
+
+  openai:
+    api_key_env: "OPENAI_API_KEY"
+    model: "gpt-4o"
+
+# Vision Model Configuration (for video frame analysis)
+vision_llm:
+  provider: "openai"
+  model: "gpt-4o"  # Gemini 2.0 Flash with vision
+  temperature: 0.0
+  max_tokens: 10000
+
+# Agent Configuration
+agents:
+  log_parser:
+    name: "LogParserAgent"
+    system_message: |
+      You are an expert at parsing and analyzing test execution logs.
+      Your role is to extract structured information about planned test steps,
+      including the sequence of actions, expected outcomes, and any assertions.
+    max_consecutive_auto_reply: 3
+  
+  video_analyzer:
+    name: "VideoAnalyzerAgent"
+    system_message: |
+      You are an expert at analyzing video recordings of test executions.
+      Your role is to identify and timestamp specific actions visible in the video,
+      such as clicks, text inputs, navigation, and UI state changes.
+    max_consecutive_auto_reply: 3
+  
+  deviation_detector:
+    name: "DeviationDetectorAgent"
+    system_message: |
+      You are an expert at comparing planned test steps with actual execution evidence.
+      Your role is to identify deviations between what was planned and what actually
+      occurred in the video, providing detailed deviation reports with timestamps.
+    max_consecutive_auto_reply: 3
+  
+  report_generator:
+    name: "ReportGeneratorAgent"
+    system_message: |
+      You are an expert at creating comprehensive test analysis reports.
+      Your role is to synthesize findings from log analysis, video analysis,
+      and deviation detection into a clear, actionable report.
+    max_consecutive_auto_reply: 2
+
+# Video Processing Configuration
+video:
+  frame_extraction:
+    fps: 1  # Extract 1 frame per second
+    max_frames: 300  # Maximum frames to extract
+  
+  analysis:
+    batch_size: 5  # Analyze frames in batches
+    key_frame_detection: true  # Detect significant changes
+    similarity_threshold: 0.85  # For detecting duplicate frames
+
+# Input/Output Configuration
+paths:
+  input_dir: "data/inputs"
+  output_dir: "data/outputs"
+  temp_dir: "data/temp"
+  
+  # Expected input file patterns
+  planning_log: "agent_inner_logs.json"
+  test_output: "test_result.xml"
+  video_pattern: "*.webm"
+
+# Report Configuration
+report:
+  format: "markdown"  # Options: markdown, html, json
+  include_screenshots: true
+  include_timestamps: true
+  detail_level: "detailed"  # Options: summary, detailed, verbose
+
+# Logging Configuration
+logging:
+  level: "INFO"  # Options: DEBUG, INFO, WARNING, ERROR
+  file: "logs/analysis.log"
+  console: true
